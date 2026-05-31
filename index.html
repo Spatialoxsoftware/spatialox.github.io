@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>GPC PLRA — Record Edit Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Sans:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --green:       #1a6b3a;
+  --green-light: #2d9653;
+  --green-dim:   #0f3d21;
+  --gold:        #c8992a;
+  --gold-light:  #f0c050;
+  --red:         #c0392b;
+  --bg:          #0b1a10;
+  --bg2:         #112218;
+  --bg3:         #172e1f;
+  --border:      #2a4a33;
+  --text:        #e8f5ec;
+  --text-dim:    #7aaa8a;
+  --mono:        'IBM Plex Mono', monospace;
+  --sans:        'IBM Plex Sans', sans-serif;
+  --display:     'Bebas Neue', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND GRID ── */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.25;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative; z-index: 10;
+  background: linear-gradient(135deg, var(--green-dim) 0%, var(--bg2) 100%);
+  border-bottom: 2px solid var(--green);
+  padding: 18px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.logo-block { display: flex; align-items: center; gap: 16px; }
+.logo-icon {
+  width: 46px; height: 46px; border-radius: 10px;
+  background: var(--green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px; flex-shrink: 0;
+  box-shadow: 0 0 18px rgba(45,150,83,0.4);
+}
+.logo-text h1 { font-family: var(--display); font-size: 26px; letter-spacing: 2px; color: var(--gold-light); line-height:1; }
+.logo-text p  { font-size: 11px; color: var(--text-dim); letter-spacing: 1px; margin-top: 3px; }
+.header-badge {
+  font-family: var(--mono); font-size: 11px; color: var(--green-light);
+  border: 1px solid var(--green); border-radius: 4px; padding: 4px 10px;
+  background: rgba(26,107,58,0.15);
+}
+
+/* ── MAIN LAYOUT ── */
+main {
+  position: relative; z-index: 1;
+  max-width: 860px; margin: 0 auto;
+  padding: 40px 24px 80px;
+}
+
+/* ── STEP INDICATOR ── */
+.steps {
+  display: flex; gap: 0; margin-bottom: 36px;
+  border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+}
+.step {
+  flex: 1; padding: 12px 8px; text-align: center;
+  font-size: 11px; font-family: var(--mono); letter-spacing: 0.5px;
+  color: var(--text-dim); background: var(--bg2);
+  border-right: 1px solid var(--border);
+  transition: all 0.3s;
+  cursor: default;
+}
+.step:last-child { border-right: none; }
+.step.active { background: var(--green-dim); color: var(--gold-light); border-bottom: 2px solid var(--gold); }
+.step.done   { background: rgba(26,107,58,0.2); color: var(--green-light); }
+.step-num { display: block; font-size: 18px; font-family: var(--display); margin-bottom: 2px; }
+
+/* ── PANELS ── */
+.panel {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 32px;
+  margin-bottom: 24px;
+  display: none;
+  animation: fadeIn 0.35s ease;
+}
+.panel.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+.panel-title {
+  font-family: var(--display); font-size: 28px;
+  letter-spacing: 2px; color: var(--gold-light);
+  margin-bottom: 6px;
+}
+.panel-sub {
+  font-size: 13px; color: var(--text-dim);
+  margin-bottom: 28px; line-height: 1.6;
+}
+
+/* ── FORM ELEMENTS ── */
+.field { margin-bottom: 20px; }
+.field label {
+  display: block; font-size: 12px; font-family: var(--mono);
+  color: var(--text-dim); letter-spacing: 1px;
+  margin-bottom: 7px; text-transform: uppercase;
+}
+.field label span.req { color: var(--gold); margin-left: 3px; }
+.field input, .field select, .field textarea {
+  width: 100%;
+  background: var(--bg3); border: 1px solid var(--border);
+  color: var(--text); font-family: var(--mono); font-size: 14px;
+  padding: 12px 16px; border-radius: 8px;
+  outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: var(--green-light);
+  box-shadow: 0 0 0 3px rgba(45,150,83,0.15);
+}
+.field input.filled { border-color: var(--green); background: rgba(26,107,58,0.12); }
+.field input.error  { border-color: var(--red); }
+.field textarea { resize: vertical; min-height: 80px; }
+.field select option { background: var(--bg2); }
+
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 28px; border-radius: 8px; border: none;
+  font-family: var(--mono); font-size: 13px; font-weight: 500;
+  letter-spacing: 1px; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary {
+  background: var(--green); color: #fff;
+  box-shadow: 0 4px 16px rgba(26,107,58,0.35);
+}
+.btn-primary:hover { background: var(--green-light); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(45,150,83,0.45); }
+.btn-primary:disabled { background: var(--border); color: var(--text-dim); cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-secondary {
+  background: transparent; color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+.btn-secondary:hover { border-color: var(--green); color: var(--text); }
+.btn-danger {
+  background: var(--red); color: #fff;
+}
+.btn-danger:hover { background: #e74c3c; }
+.btn-gold {
+  background: var(--gold); color: var(--bg);
+  font-weight: 600;
+  box-shadow: 0 4px 16px rgba(200,153,42,0.35);
+}
+.btn-gold:hover { background: var(--gold-light); }
+
+.btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 24px; }
+
+/* ── ALERTS ── */
+.alert {
+  padding: 14px 18px; border-radius: 8px; margin-bottom: 20px;
+  font-size: 13px; line-height: 1.6; display: none;
+}
+.alert.show { display: flex; gap: 12px; align-items: flex-start; }
+.alert-success { background: rgba(26,107,58,0.2); border: 1px solid var(--green); color: #7ae89a; }
+.alert-error   { background: rgba(192,57,43,0.15); border: 1px solid var(--red); color: #f08080; }
+.alert-warning { background: rgba(200,153,42,0.15); border: 1px solid var(--gold); color: var(--gold-light); }
+.alert-info    { background: rgba(45,150,83,0.1); border: 1px solid var(--border); color: var(--text-dim); }
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── RECORD PREVIEW CARD ── */
+.record-card {
+  background: var(--bg3); border: 1px solid var(--green);
+  border-radius: 10px; padding: 20px 24px; margin-bottom: 24px;
+  display: none;
+}
+.record-card.show { display: block; animation: fadeIn 0.3s ease; }
+.record-card-header {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 16px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+.record-id {
+  font-family: var(--display); font-size: 22px;
+  color: var(--gold-light); letter-spacing: 2px;
+}
+.record-badge {
+  font-family: var(--mono); font-size: 11px;
+  background: var(--green-dim); color: var(--green-light);
+  border: 1px solid var(--green); border-radius: 4px;
+  padding: 3px 10px;
+}
+.record-meta {
+  display: grid; grid-template-columns: repeat(3,1fr); gap: 12px;
+}
+.meta-item { }
+.meta-label { font-size: 10px; color: var(--text-dim); font-family: var(--mono); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.meta-value { font-size: 13px; color: var(--text); font-weight: 500; }
+
+/* ── SECTION DIVIDERS ── */
+.section-head {
+  display: flex; align-items: center; gap: 12px;
+  margin: 28px 0 20px;
+}
+.section-head-line {
+  flex: 1; height: 1px; background: var(--border);
+}
+.section-head-label {
+  font-family: var(--display); font-size: 15px;
+  letter-spacing: 2px; color: var(--green-light);
+  white-space: nowrap;
+}
+
+/* ── LOADING SPINNER ── */
+.spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── TOKEN PANEL ── */
+.token-note {
+  font-size: 12px; color: var(--text-dim); margin-top: 8px; line-height: 1.6;
+}
+.token-note a { color: var(--green-light); }
+
+/* ── SUCCESS SCREEN ── */
+#panel-success .success-icon {
+  font-size: 64px; text-align: center; margin: 16px 0;
+}
+#panel-success .success-msg {
+  text-align: center; font-size: 15px; color: var(--text-dim);
+  line-height: 1.8; margin-bottom: 28px;
+}
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 1;
+  text-align: center; padding: 20px;
+  font-size: 11px; color: var(--text-dim);
+  font-family: var(--mono); letter-spacing: 1px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width: 600px) {
+  header { padding: 14px 16px; }
+  main   { padding: 24px 14px 60px; }
+  .panel { padding: 20px 16px; }
+  .field-row, .field-row-3 { grid-template-columns: 1fr; }
+  .record-meta { grid-template-columns: 1fr 1fr; }
+  .steps .step { font-size: 9px; padding: 10px 4px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-block">
+    <div class="logo-icon">🏛️</div>
+    <div class="logo-text">
+      <h1>GPC PLRA</h1>
+      <p>RECORD EDIT PORTAL — PUNJAB LAND RECORDS AUTHORITY</p>
+    </div>
+  </div>
+  <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+    <div class="header-badge" id="conn-badge">● OFFLINE</div>
+    <div style="font-family:var(--mono); font-size:10px; color:var(--text-dim); letter-spacing:1px;">
+      DEVELOPED BY &nbsp;<span style="color:var(--gold-light); font-weight:600;">POWERLINE PVT LTD</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- STEP INDICATOR -->
+  <div class="steps">
+    <div class="step active" id="step-1"><span class="step-num">1</span>LOGIN</div>
+    <div class="step"        id="step-2"><span class="step-num">2</span>VERIFY</div>
+    <div class="step"        id="step-3"><span class="step-num">3</span>SEARCH</div>
+    <div class="step"        id="step-4"><span class="step-num">4</span>EDIT</div>
+    <div class="step"        id="step-5"><span class="step-num">5</span>SUBMIT</div>
+  </div>
+
+  <!-- ── PANEL 1: ArcGIS Login ── -->
+  <div class="panel active" id="panel-login">
+    <div class="panel-title">ARCGIS LOGIN</div>
+    <div class="panel-sub">Sign in with your ArcGIS Online credentials to access the GPC records database.</div>
+
+    <div id="alert-login" class="alert"></div>
+
+    <div class="field">
+      <label>ArcGIS Username <span class="req">*</span></label>
+      <input type="text" id="agol-user" placeholder="e.g. mhwahla3600" autocomplete="username"/>
+    </div>
+    <div class="field">
+      <label>ArcGIS Password <span class="req">*</span></label>
+      <input type="password" id="agol-pass" placeholder="Your ArcGIS password" autocomplete="current-password"/>
+    </div>
+    <p class="token-note">
+      Your credentials are used only to generate a temporary ArcGIS token. They are never stored.
+      <br>Portal: <a href="https://www.arcgis.com" target="_blank">arcgis.com</a>
+    </p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-login" onclick="doLogin()">
+        <span id="login-spinner" style="display:none" class="spinner"></span>
+        🔐 SIGN IN
+      </button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 2: Coordinator Verification ── -->
+  <div class="panel" id="panel-verify">
+    <div class="panel-title">COORDINATOR VERIFICATION</div>
+    <div class="panel-sub">Enter your unique Tehsil Coordinator Code. Only records from your Tehsil will be accessible.</div>
+
+    <div id="alert-verify" class="alert"></div>
+
+    <div class="field">
+      <label>Coordinator Code <span class="req">*</span></label>
+      <input type="text" id="coord-code" placeholder="e.g. LCL8130"
+             maxlength="7" style="text-transform:uppercase; letter-spacing:3px; font-size:18px;"
+             oninput="this.value=this.value.toUpperCase()"/>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-verify" onclick="doVerify()">
+        <span id="verify-spinner" style="display:none" class="spinner"></span>
+        ✅ VERIFY CODE
+      </button>
+      <button class="btn btn-secondary" onclick="goBack(1)">← BACK</button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 3: Search Record ── -->
+  <div class="panel" id="panel-search">
+    <div class="panel-title">SEARCH RECORD</div>
+    <div class="panel-sub" id="search-sub">Enter the 8-digit Process ID of the record you want to edit.</div>
+
+    <div id="alert-search" class="alert"></div>
+
+    <!-- Verified coordinator info -->
+    <div class="record-card show" id="coord-info-card" style="margin-bottom:20px;">
+      <div class="record-meta" style="grid-template-columns:repeat(3,1fr);">
+        <div class="meta-item">
+          <div class="meta-label">Coordinator Code</div>
+          <div class="meta-value" id="disp-code">—</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">Tehsil</div>
+          <div class="meta-value" id="disp-tehsil">—</div>
+        </div>
+        <div class="meta-item">
+          <div class="meta-label">District</div>
+          <div class="meta-value" id="disp-district">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Process ID <span class="req">*</span></label>
+      <input type="text" id="process-id" placeholder="e.g. 97402066"
+             maxlength="8" pattern="[0-9]{8}"
+             oninput="this.value=this.value.replace(/\D/g,'')"/>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="btn-search" onclick="doSearch()">
+        <span id="search-spinner" style="display:none" class="spinner"></span>
+        🔍 LOAD RECORD
+      </button>
+      <button class="btn btn-secondary" onclick="goBack(2)">← BACK</button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 4: Edit Form ── -->
+  <div class="panel" id="panel-edit">
+    <div class="panel-title">EDIT RECORD</div>
+    <div class="panel-sub">All fields have been loaded from the database. Update as needed and submit.</div>
+
+    <div id="alert-edit" class="alert"></div>
+
+    <!-- Record Summary Card -->
+    <div class="record-card show" id="edit-record-card">
+      <div class="record-card-header">
+        <div class="record-id">PROCESS ID: <span id="edit-pid">—</span></div>
+        <div class="record-badge" id="edit-status-badge">—</div>
+      </div>
+      <div class="record-meta">
+        <div class="meta-item"><div class="meta-label">District</div><div class="meta-value" id="edit-district-disp">—</div></div>
+        <div class="meta-item"><div class="meta-label">Tehsil</div><div class="meta-value" id="edit-tehsil-disp">—</div></div>
+        <div class="meta-item"><div class="meta-label">Request Date</div><div class="meta-value" id="edit-date-disp">—</div></div>
+      </div>
+    </div>
+
+    <!-- SECTION: Owner Details -->
+    <div class="section-head"><div class="section-head-line"></div><div class="section-head-label">👤 OWNER DETAILS</div><div class="section-head-line"></div></div>
+    <div class="field-row">
+      <div class="field"><label>Owner Full Name <span class="req">*</span></label><input type="text" id="f-Owner_Name"/></div>
+      <div class="field">
+        <label>Relation <span class="req">*</span></label>
+        <select id="f-Owner_Relation">
+          <option value="">Select...</option>
+          <option value="s_o">S/O (Son of)</option>
+          <option value="d_o">D/O (Daughter of)</option>
+          <option value="w_o">W/O (Wife of)</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Father / Husband Name <span class="req">*</span></label><input type="text" id="f-Owner_Father_Name"/></div>
+      <div class="field"><label>Owner CNIC <span class="req">*</span></label><input type="text" id="f-Owner_CNIC" maxlength="13" placeholder="13 digits"/></div>
+    </div>
+    <div class="field"><label>Mobile Number <span class="req">*</span></label><input type="text" id="f-Owner_Contact" maxlength="11" placeholder="03001234567"/></div>
+
+    <!-- SECTION: Land Details -->
+    <div class="section-head"><div class="section-head-line"></div><div class="section-head-label">🌾 LAND DETAILS</div><div class="section-head-line"></div></div>
+    <div class="field-row">
+      <div class="field"><label>Mauza / Village <span class="req">*</span></label><input type="text" id="f-Mauza"/></div>
+      <div class="field">
+        <label>Land Type <span class="req">*</span></label>
+        <select id="f-Land_Type">
+          <option value="">Select...</option>
+          <option value="agricultural">Agricultural</option>
+          <option value="residential">Residential</option>
+          <option value="commercial">Commercial</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Khewat Number <span class="req">*</span></label><input type="text" id="f-Khewat_Number"/></div>
+      <div class="field"><label>Khasra Numbers <span class="req">*</span></label><input type="text" id="f-Khasra_Numbers" placeholder="Comma separated"/></div>
+    </div>
+    <div class="field-row-3">
+      <div class="field"><label>Total Parcels <span class="req">*</span></label><input type="number" id="f-Total_Parcels" min="1"/></div>
+      <div class="field"><label>Area — Kanal <span class="req">*</span></label><input type="number" id="f-Kanal" step="0.01" min="0"/></div>
+      <div class="field"><label>Area — Marla <span class="req">*</span></label><input type="number" id="f-Marla" step="0.01" min="0" max="19"/></div>
+    </div>
+    <div class="field"><label>Area — Sarsahi</label><input type="number" id="f-SF" step="0.01" min="0"/></div>
+
+    <!-- SECTION: Survey Assignment -->
+    <div class="section-head"><div class="section-head-line"></div><div class="section-head-label">📐 SURVEY ASSIGNMENT</div><div class="section-head-line"></div></div>
+    <div class="field-row">
+      <div class="field"><label>Surveyor Name <span class="req">*</span></label><input type="text" id="f-Surveyor_Name"/></div>
+      <div class="field"><label>Survey Assigned Date <span class="req">*</span></label><input type="date" id="f-Survey_Assigned_Date"/></div>
+    </div>
+    <div class="field">
+      <label>Resurvey Required?</label>
+      <select id="f-Resurvey_Required">
+        <option value="">Select...</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+    </div>
+    <div class="field-row" id="resurvey-fields" style="display:none;">
+      <div class="field"><label>Resurveyor Name</label><input type="text" id="f-Resurveyor_Name"/></div>
+      <div class="field"><label>Resurvey Date</label><input type="date" id="f-Resurvey_Date"/></div>
+    </div>
+
+    <!-- SECTION: Status -->
+    <div class="section-head"><div class="section-head-line"></div><div class="section-head-label">📊 REQUEST STATUS</div><div class="section-head-line"></div></div>
+    <div class="field-row">
+      <div class="field">
+        <label>Initial Status <span class="req">*</span></label>
+        <select id="f-Initial_Status">
+          <option value="">Select...</option>
+          <option value="fee_pending">Fee Pending</option>
+          <option value="survey_scheduled">Survey Scheduled</option>
+          <option value="survey_in_progress">Survey In Progress</option>
+          <option value="surveyed_submitted">Surveyed and Submitted</option>
+          <option value="possession_issue">Possession Issue</option>
+          <option value="possession_verified">Possession Verified</option>
+          <option value="owner_not_available">Owner Not Available</option>
+          <option value="owner_unwilling">Owner Unwilling</option>
+          <option value="resurvey_required">Resurvey Required</option>
+          <option value="resurveyed_submitted">Resurveyed and Submitted</option>
+          <option value="data_missing">Data Missing</option>
+          <option value="request_closed">Request Closed</option>
+          <option value="gpc_issued">GPC Issued</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Current Status <span class="req">*</span></label>
+        <select id="f-Current_Status">
+          <option value="">Select...</option>
+          <option value="fee_pending">Fee Pending</option>
+          <option value="survey_scheduled">Survey Scheduled</option>
+          <option value="survey_in_progress">Survey In Progress</option>
+          <option value="surveyed_submitted">Surveyed and Submitted</option>
+          <option value="possession_issue">Possession Issue</option>
+          <option value="possession_verified">Possession Verified</option>
+          <option value="owner_not_available">Owner Not Available</option>
+          <option value="owner_unwilling">Owner Unwilling</option>
+          <option value="resurvey_required">Resurvey Required</option>
+          <option value="resurveyed_submitted">Resurveyed and Submitted</option>
+          <option value="data_missing">Data Missing</option>
+          <option value="request_closed">Request Closed</option>
+          <option value="gpc_issued">GPC Issued</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Status Update Date <span class="req">*</span></label><input type="date" id="f-Status_Update_Date"/></div>
+      <div class="field"><label>Total Status Updates <span class="req">*</span></label><input type="number" id="f-Total_Status_Updates" min="0"/></div>
+    </div>
+
+    <!-- SECTION: Possession Issue -->
+    <div class="section-head"><div class="section-head-line"></div><div class="section-head-label">🚧 POSSESSION ISSUE</div><div class="section-head-line"></div></div>
+    <div class="field">
+      <label>Is there a Possession Issue?</label>
+      <select id="f-Possession_Issue" onchange="togglePossession()">
+        <option value="">Select...</option>
+        <option value="yes">Yes</option>
+        <option value="no">No</option>
+      </select>
+    </div>
+    <div id="possession-fields" style="display:none;">
+      <div class="field"><label>Possession Issue Detail</label><textarea id="f-Possession_Issue_Detail"></textarea></div>
+      <div class="field"><label>Affected Khasra Number</label><input type="text" id="f-Possession_Issue_Khasra"/></div>
+      <div class="field">
+        <label>Possession Issue Resolved?</label>
+        <select id="f-Possession_Resolved" onchange="toggleResolution()">
+          <option value="">Select...</option>
+          <option value="yes">Yes</option>
+          <option value="no">No</option>
+        </select>
+      </div>
+      <div class="field" id="resolution-date-field" style="display:none;">
+        <label>Resolution Date</label>
+        <input type="date" id="f-Possession_Resolution_Date"/>
+      </div>
+    </div>
+
+    <!-- SECTION: Remarks -->
+    <div class="section-head"><div class="section-head-line"></div><div class="section-head-label">📝 REMARKS</div><div class="section-head-line"></div></div>
+    <div class="field"><label>Initial Remarks</label><textarea id="f-Remarks_Initial"></textarea></div>
+    <div class="field"><label>Latest Remarks</label><textarea id="f-Remarks_Latest"></textarea></div>
+
+    <!-- SECTION: Coordinator -->
+    <div class="section-head"><div class="section-head-line"></div><div class="section-head-label">🧑‍💼 COORDINATOR</div><div class="section-head-line"></div></div>
+    <div class="field"><label>Coordinator Name <span class="req">*</span></label><input type="text" id="f-Coordinator_Name"/></div>
+
+    <div class="btn-row">
+      <button class="btn btn-gold" id="btn-submit" onclick="doSubmit()">
+        <span id="submit-spinner" style="display:none" class="spinner"></span>
+        💾 SUBMIT UPDATES
+      </button>
+      <button class="btn btn-secondary" onclick="goBack(3)">← BACK</button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 5: Success ── -->
+  <div class="panel" id="panel-success">
+    <div class="panel-title" style="text-align:center;">UPDATE COMPLETE</div>
+    <div class="success-icon">✅</div>
+    <div class="success-msg" id="success-msg">Record updated successfully.</div>
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-primary" onclick="editAnother()">🔄 EDIT ANOTHER RECORD</button>
+      <button class="btn btn-secondary" onclick="fullReset()">🏠 START OVER</button>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <div style="margin-bottom:6px;">
+    GPC PLRA RECORD EDIT PORTAL &nbsp;|&nbsp; PUNJAB LAND RECORDS AUTHORITY &nbsp;|&nbsp; POWERED BY ARCGIS REST API
+  </div>
+  <div style="display:flex; justify-content:center; align-items:center; gap:24px; margin-top:8px; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:7px;">
+      <span style="color:var(--gold-light); font-weight:600; font-size:12px;">⚡ POWERLINE PVT LTD</span>
+      <span style="color:var(--border);">|</span>
+      <span style="font-size:10px; color:var(--text-dim);">DEVELOPED &amp; MAINTAINED BY</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:7px;">
+      <span style="color:var(--green-light); font-weight:600; font-size:12px;">🌐 SPATIALOX PVT LTD</span>
+      <span style="color:var(--border);">|</span>
+      <span style="font-size:10px; color:var(--text-dim);">GIS &amp; SPATIAL SOLUTIONS</span>
+    </div>
+  </div>
+  <div style="margin-top:8px; font-size:10px; color:var(--border);">
+    &copy; 2026 ALL RIGHTS RESERVED
+  </div>
+</footer>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────────────────────
+const FEATURE_SERVICE = "https://services8.arcgis.com/R6OYYLO6izm86R61/arcgis/rest/services/service_10da711677764b0e8e79ad7afed027aa/FeatureServer/0";
+const TOKEN_URL       = "https://www.arcgis.com/sharing/rest/generateToken";
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let STATE = {
+  token:       null,
+  coordCode:   null,
+  coordTehsil: null,
+  coordDistrict: null,
+  processID:   null,
+  objectID:    null,   // ArcGIS ObjectID for update
+  currentPanel: 1
+};
+
+// coordinator_codes lookup (from coordinator_codes.csv data)
+const COORD_CODES = {};
+
+// ── COORDINATOR CODES (from CSV) ──────────────────────────────────────────────
+const CSV_DATA = `LCL8130,Lahore City,lahore
+LCL3906,Lahore Cantt,lahore
+MTM8887,Model Town,lahore
+SSH3667,Shalimar,lahore
+RRA4431,Raiwind,lahore
+AIA7166,Allama Iqbal,lahore
+NNI7260,Nishtar,lahore
+SSA8664,Saddar,lahore
+WWA3758,Wahga,lahore
+RRA4925,Ravi,lahore
+KKA5057,Kasur,kasur
+KRK2475,Kot Radha Kishan,kasur
+CCH5773,Chunian,kasur
+PPA6164,Pattoki,kasur
+SSH2489,Sheikhupura,sheikhupura
+FFE7720,Ferozwala,sheikhupura
+MMU3598,Muridke,sheikhupura
+SSH4095,Sharaqpur,sheikhupura
+SSA9515,Safdarabad,sheikhupura
+NSN2031,Nankana Sahib,nankana_sahib
+SSH9072,Shahkot,nankana_sahib
+SHS3328,Sangla Hill,nankana_sahib
+GCG7122,Gujranwala City,gujranwala
+GSG5133,Gujranwala Sadar,gujranwala
+KKA7490,Kamoke,gujranwala
+NVN1882,Nowshera Virkan,gujranwala
+SSI8370,Sialkot,sialkot
+DDA9517,Daska,sialkot
+PPA6289,Pasrur,sialkot
+SSA3621,Sambrial,sialkot
+NNA1333,Narowal,narowal
+SSH2218,Shakargarh,narowal
+ZZA3830,Zafarwal,narowal
+GGU5370,Gujrat,gujrat
+KKH4031,Kharian,gujrat
+SAS9486,Sarai Alamgir,gujrat
+JJJ3679,Jalalpur Jattan,gujrat
+KKU3260,Kunjah,gujrat
+HHA7847,Hafizabad,hafizabad
+PBP5505,Pindi Bhattian,hafizabad
+MBM7768,Mandi Bahauddin,mandi_bahauddin
+PPH5536,Phalia,mandi_bahauddin
+MMA7464,Malakwal,mandi_bahauddin
+WWA3034,Wazirabad,wazirabad
+ACA3474,Alipur Chatha,wazirabad
+RSR3846,Rawalpindi Saddar,rawalpindi
+RCR4480,Rawalpindi Cantt,rawalpindi
+RCR5917,Rawalpindi City,rawalpindi
+KKA3441,Kahuta,rawalpindi
+TTA5314,Taxila,rawalpindi
+GKG9325,Gujar Khan,rawalpindi
+LSL2320,Lalar Satedan,rawalpindi
+MMU6955,Murree,murree
+KSK5853,Kotli Sattian,murree
+CCH9851,Chakwal,chakwal
+CSS8309,Choa Saidan Shah,chakwal
+KKK2512,Kallar Kahar,chakwal
+AAT3586,Attock,attock
+HHA3288,Hassanabdal,attock
+FJF3546,Fateh Jang,attock
+JJA9449,Jand,attock
+PGP3422,Pindi Gheb,attock
+HHA1908,Hazro,attock
+JJH4663,Jhelum,jhelum
+PDK9614,Pind Dadan Khan,jhelum
+SSO6182,Sohawa,jhelum
+DDI6771,Dina,jhelum
+TTA1438,Talagang,talagang
+LLA5309,Lawa,talagang
+MCM6135,Multan City,multan
+MSM6748,Multan Sadar,multan
+SSH4700,Shujabad,multan
+JPJ7092,Jalalpur Pirwala,multan
+LLO6359,Lodhran,lodhran
+DDU2064,Dunyapur,lodhran
+KKA7842,Kahorewala,lodhran
+VVE1694,Vehari,vehari
+MMA3936,Mailsi,vehari
+BBU6386,Burewala,vehari
+KKH1884,Khanewal,khanewal
+MCM8654,Mian Channu,khanewal
+KWK5895,Kabir Wala,khanewal
+JJA2478,Jahanian,khanewal
+SSA4801,Sahiwal,sahiwal
+CCH9133,Chichawatni,sahiwal
+PPA8508,Pakpattan,pakpattan
+AAR1684,Arifwala,pakpattan
+OOK2911,Okara,okara
+RKR6004,Renala Khurd,okara
+DDE4770,Depalpur,okara
+BCB6243,Bahawalpur City,bahawalpur
+BSB5498,Bahawalpur Saddar,bahawalpur
+AEA7893,Ahmadpur East,bahawalpur
+HHA7050,Hasilpur,bahawalpur
+YYA3448,Yazman,bahawalpur
+KTK2819,Khairpur Tamewali,bahawalpur
+BBA6444,Bahawalnagar,bahawalnagar
+FAF2825,Fort Abbas,bahawalnagar
+CCH3808,Chishtian,bahawalnagar
+HHA4232,Haroonabad,bahawalnagar
+MMI8648,Minchinabad,bahawalnagar
+RYK6792,Rahim Yar Khan,rahim_yar_khan
+SSA4763,Sadiqabad,rahim_yar_khan
+LLI7658,Liaqatpur,rahim_yar_khan
+KKH9639,Khanpur,rahim_yar_khan
+DGK7658,Dera Ghazi Khan,dera_ghazi_khan
+KCK8736,Kot Chutta,dera_ghazi_khan
+TTA8547,Taunsa,taunsa
+WWA5343,Wahooa,taunsa
+KES7527,Koh-e-Suleman,taunsa
+RRA3774,Rajanpur,rajanpur
+JJA6269,Jampur,rajanpur
+RRO3540,Rojhan,rajanpur
+LLA1582,Layyah,layyah
+KLE9825,Karor Lal Esan,layyah
+CCH6038,Chaubara,layyah
+MMU8414,Muzaffargarh,muzaffargarh
+AAL8268,Alipur,muzaffargarh
+JJA9217,Jatoi,muzaffargarh
+KAK1462,Kot Addu,kot_addu
+CSS9379,Chowk Sarwar Shaheed,kot_addu
+FCF9329,Faisalabad City,faisalabad
+FSF8054,Faisalabad Sadar,faisalabad
+CJC9565,Chak Jhumra,faisalabad
+JJA6113,Jaranwala,faisalabad
+SSA8242,Samundari,faisalabad
+TTA2236,Tandlianwala,faisalabad
+JJH6088,Jhang,jhang
+SSH5671,Shorkot,jhang
+ASA7099,Ahmadpur Sial,jhang
+AHA5487,Athara Hazari,jhang
+CCH5977,Chiniot,chiniot
+LLA9971,Lalian,chiniot
+BBH1179,Bhowana,chiniot
+TTS1447,Toba Tek Singh,toba_tek_singh
+GGO9757,Gojra,toba_tek_singh
+KKA3778,Kamalia,toba_tek_singh
+PMP4800,Pir Mahal,toba_tek_singh
+SSA8166,Sargodha,sargodha
+SSI6345,Silanwali,sargodha
+BBH6966,Bhalwal,sargodha
+KMK8619,Kot Momin,sargodha
+SSH6314,Shahpur,sargodha
+SSS9071,Sahiwal (Sargodha),sargodha
+BBH2551,Bhera,sargodha
+KKH5432,Khushab,khushab
+NNO1723,Noorpur,khushab
+QQU4929,Quaidabad,khushab
+NNA9778,Naushera,khushab
+MMI5114,Mianwali,mianwali
+IKI9852,Isa Khel,mianwali
+PPI2575,Piplan,mianwali
+BBH2701,Bhakkar,bhakkar
+DKD3206,Darya Khan,bhakkar
+MMA4835,Mankera,bhakkar
+KKK2364,Kallur Kot,bhakkar`;
+
+// Build lookup
+CSV_DATA.split('\n').forEach(line => {
+  const [code, tehsil, district] = line.split(',');
+  if (code) COORD_CODES[code.trim()] = { tehsil: tehsil.trim(), district: district.trim() };
+});
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function showAlert(id, type, icon, msg) {
+  const el = document.getElementById(id);
+  el.className = `alert alert-${type} show`;
+  el.innerHTML = `<span class="alert-icon">${icon}</span><span>${msg}</span>`;
+}
+function hideAlert(id) {
+  document.getElementById(id).className = 'alert';
+}
+function setStep(n) {
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById(`step-${i}`);
+    el.className = 'step' + (i < n ? ' done' : i === n ? ' active' : '');
+  }
+}
+function showPanel(n) {
+  ['login','verify','search','edit','success'].forEach((name, i) => {
+    document.getElementById(`panel-${name}`).classList.toggle('active', i+1 === n);
+  });
+  STATE.currentPanel = n;
+  setStep(n);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function goBack(to) { showPanel(to); }
+
+function setLoading(btnId, spinnerId, loading, text) {
+  const btn = document.getElementById(btnId);
+  const sp  = document.getElementById(spinnerId);
+  btn.disabled = loading;
+  sp.style.display = loading ? 'inline-block' : 'none';
+  if (!loading && text) btn.innerHTML = text;
+}
+
+function fmtDate(ts) {
+  if (!ts) return '—';
+  const d = new Date(ts);
+  return d.toLocaleDateString('en-PK', {year:'numeric',month:'short',day:'numeric'});
+}
+function toDateInput(ts) {
+  if (!ts) return '';
+  const d = new Date(ts);
+  return d.toISOString().split('T')[0];
+}
+
+// ── STEP 1: LOGIN ─────────────────────────────────────────────────────────────
+async function doLogin() {
+  const user = document.getElementById('agol-user').value.trim();
+  const pass = document.getElementById('agol-pass').value.trim();
+  if (!user || !pass) { showAlert('alert-login','error','❌','Please enter your ArcGIS username and password.'); return; }
+
+  setLoading('btn-login','login-spinner',true);
+  hideAlert('alert-login');
+
+  try {
+    const body = new URLSearchParams({
+      username: user, password: pass,
+      client: 'referer', referer: window.location.origin,
+      expiration: 120, f: 'json'
+    });
+    const res  = await fetch(TOKEN_URL, { method:'POST', body });
+    const data = await res.json();
+
+    if (data.token) {
+      STATE.token = data.token;
+      document.getElementById('conn-badge').textContent = '● CONNECTED';
+      document.getElementById('conn-badge').style.color = '#7ae89a';
+      showPanel(2);
+    } else {
+      const msg = data.error?.message || 'Invalid username or password.';
+      showAlert('alert-login','error','❌', msg);
+    }
+  } catch(e) {
+    showAlert('alert-login','error','❌','Network error. Check your internet connection.');
+  } finally {
+    setLoading('btn-login','login-spinner',false,'🔐 SIGN IN');
+  }
+}
+
+// ── STEP 2: VERIFY COORDINATOR CODE ──────────────────────────────────────────
+function doVerify() {
+  const code = document.getElementById('coord-code').value.trim().toUpperCase();
+  hideAlert('alert-verify');
+
+  if (!code) { showAlert('alert-verify','error','❌','Please enter your Coordinator Code.'); return; }
+  if (!/^[A-Z]{3}[0-9]{4}$/.test(code)) { showAlert('alert-verify','error','❌','Code must be 3 capital letters + 4 digits. e.g. LCL8130'); return; }
+
+  const info = COORD_CODES[code];
+  if (!info) { showAlert('alert-verify','error','🚫','This code does not exist in our system. Please check your code.'); return; }
+
+  STATE.coordCode     = code;
+  STATE.coordTehsil   = info.tehsil;
+  STATE.coordDistrict = info.district;
+
+  document.getElementById('disp-code').textContent     = code;
+  document.getElementById('disp-tehsil').textContent   = info.tehsil;
+  document.getElementById('disp-district').textContent = info.district.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+
+  showPanel(3);
+}
+
+// ── STEP 3: SEARCH RECORD ─────────────────────────────────────────────────────
+async function doSearch() {
+  const pid = document.getElementById('process-id').value.trim();
+  hideAlert('alert-search');
+
+  if (!pid || !/^[0-9]{8}$/.test(pid)) {
+    showAlert('alert-search','error','❌','Process ID must be exactly 8 digits.'); return;
+  }
+
+  setLoading('btn-search','search-spinner',true);
+
+  try {
+    const where  = encodeURIComponent(`Process_ID='${pid}'`);
+    const url    = `${FEATURE_SERVICE}/query?where=${where}&outFields=*&f=json&token=${STATE.token}`;
+    const res    = await fetch(url);
+    const data   = await res.json();
+
+    if (data.error) {
+      showAlert('alert-search','error','❌', data.error.message || 'Query failed.'); return;
+    }
+
+    if (!data.features || data.features.length === 0) {
+      showAlert('alert-search','error','❌',`No record found with Process ID: ${pid}. Please check and try again.`); return;
+    }
+
+    const attrs = data.features[0].attributes;
+
+    // Security: check tehsil ownership
+    const recordCode = attrs.Verified_Coordinator_Code || '';
+    if (recordCode && recordCode !== STATE.coordCode) {
+      showAlert('alert-search','error','🚫',
+        `Access Denied — This record belongs to Tehsil <strong>${attrs.Tehsil || 'unknown'}</strong>. You can only edit records from your own Tehsil (${STATE.coordTehsil}).`);
+      return;
+    }
+
+    STATE.processID = pid;
+    STATE.objectID  = attrs.objectid || attrs.OBJECTID;
+
+    populateEditForm(attrs);
+    showPanel(4);
+
+  } catch(e) {
+    showAlert('alert-search','error','❌','Network error querying the database. Try again.');
+  } finally {
+    setLoading('btn-search','search-spinner',false,'🔍 LOAD RECORD');
+  }
+}
+
+// ── POPULATE EDIT FORM ────────────────────────────────────────────────────────
+function populateEditForm(a) {
+  // Summary card
+  document.getElementById('edit-pid').textContent           = a.Process_ID || STATE.processID;
+  document.getElementById('edit-district-disp').textContent = a.District   || '—';
+  document.getElementById('edit-tehsil-disp').textContent   = a.Tehsil     || '—';
+  document.getElementById('edit-date-disp').textContent     = fmtDate(a.Request_Date);
+  document.getElementById('edit-status-badge').textContent  = (a.Current_Status || '—').replace(/_/g,' ').toUpperCase();
+
+  // Text / number fields
+  const textFields = ['Owner_Name','Owner_Father_Name','Owner_CNIC','Owner_Contact',
+    'Mauza','Khewat_Number','Khasra_Numbers','Surveyor_Name','Resurveyor_Name',
+    'Possession_Issue_Detail','Possession_Issue_Khasra','Remarks_Initial','Remarks_Latest','Coordinator_Name'];
+  textFields.forEach(f => {
+    const el = document.getElementById(`f-${f}`);
+    if (el) { el.value = a[f] || ''; if (a[f]) el.classList.add('filled'); }
+  });
+
+  const numFields = ['Total_Parcels','Kanal','Marla','SF','Total_Status_Updates'];
+  numFields.forEach(f => {
+    const el = document.getElementById(`f-${f}`);
+    if (el) { el.value = a[f] != null ? a[f] : ''; }
+  });
+
+  // Date fields
+  ['Survey_Assigned_Date','Resurvey_Date','Status_Update_Date','Possession_Resolution_Date'].forEach(f => {
+    const el = document.getElementById(`f-${f}`);
+    if (el) el.value = toDateInput(a[f]);
+  });
+
+  // Select fields
+  ['Owner_Relation','Land_Type','Resurvey_Required','Initial_Status','Current_Status',
+   'Possession_Issue','Possession_Resolved'].forEach(f => {
+    const el = document.getElementById(`f-${f}`);
+    if (el) el.value = a[f] || '';
+  });
+
+  // Conditional fields
+  toggleReassurvey();
+  togglePossession();
+  toggleResolution();
+}
+
+function toggleReassurvey() {
+  const val = document.getElementById('f-Resurvey_Required').value;
+  document.getElementById('resurvey-fields').style.display = val === 'yes' ? 'grid' : 'none';
+}
+function togglePossession() {
+  const val = document.getElementById('f-Possession_Issue').value;
+  document.getElementById('possession-fields').style.display = val === 'yes' ? 'block' : 'none';
+}
+function toggleResolution() {
+  const val = document.getElementById('f-Possession_Resolved').value;
+  document.getElementById('resolution-date-field').style.display = val === 'yes' ? 'block' : 'none';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('f-Resurvey_Required').addEventListener('change', toggleReassurvey);
+});
+
+// ── STEP 4: SUBMIT UPDATE ─────────────────────────────────────────────────────
+async function doSubmit() {
+  hideAlert('alert-edit');
+
+  // Validate required fields
+  const required = ['f-Owner_Name','f-Owner_Relation','f-Owner_Father_Name',
+    'f-Owner_CNIC','f-Owner_Contact','f-Mauza','f-Land_Type','f-Khewat_Number',
+    'f-Khasra_Numbers','f-Total_Parcels','f-Kanal','f-Marla',
+    'f-Surveyor_Name','f-Survey_Assigned_Date',
+    'f-Initial_Status','f-Current_Status','f-Status_Update_Date','f-Total_Status_Updates',
+    'f-Coordinator_Name'];
+
+  let missing = [];
+  required.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (!el.value || el.value.trim() === '') {
+      el.classList.add('error');
+      missing.push(el.closest('.field')?.querySelector('label')?.textContent?.replace('*','').trim() || id);
+    } else {
+      el.classList.remove('error');
+    }
+  });
+
+  if (missing.length > 0) {
+    showAlert('alert-edit','error','❌',`Please fill required fields: <strong>${missing.slice(0,3).join(', ')}${missing.length>3?'...':''}</strong>`);
+    document.getElementById(required.find(id => {
+      const el=document.getElementById(id); return el && !el.value;
+    }))?.scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  setLoading('btn-submit','submit-spinner',true);
+
+  // Build attributes object
+  const toTS = (dateStr) => dateStr ? new Date(dateStr).getTime() : null;
+  const toInt = (id) => { const v = document.getElementById(id)?.value; return v !== '' && v != null ? parseInt(v) : null; };
+  const toFlt = (id) => { const v = document.getElementById(id)?.value; return v !== '' && v != null ? parseFloat(v) : null; };
+  const toStr = (id) => document.getElementById(id)?.value?.trim() || null;
+
+  const attributes = {
+    OBJECTID:                  STATE.objectID,
+    Owner_Name:                toStr('f-Owner_Name'),
+    Owner_Relation:            toStr('f-Owner_Relation'),
+    Owner_Father_Name:         toStr('f-Owner_Father_Name'),
+    Owner_CNIC:                toStr('f-Owner_CNIC'),
+    Owner_Contact:             toStr('f-Owner_Contact'),
+    Mauza:                     toStr('f-Mauza'),
+    Land_Type:                 toStr('f-Land_Type'),
+    Khewat_Number:             toStr('f-Khewat_Number'),
+    Khasra_Numbers:            toStr('f-Khasra_Numbers'),
+    Total_Parcels:             toInt('f-Total_Parcels'),
+    Kanal:                     toFlt('f-Kanal'),
+    Marla:                     toFlt('f-Marla'),
+    SF:                        toFlt('f-SF'),
+    Surveyor_Name:             toStr('f-Surveyor_Name'),
+    Survey_Assigned_Date:      toTS(toStr('f-Survey_Assigned_Date')),
+    Resurvey_Required:         toStr('f-Resurvey_Required'),
+    Resurveyor_Name:           toStr('f-Resurveyor_Name'),
+    Resurvey_Date:             toTS(toStr('f-Resurvey_Date')),
+    Initial_Status:            toStr('f-Initial_Status'),
+    Current_Status:            toStr('f-Current_Status'),
+    Status_Update_Date:        toTS(toStr('f-Status_Update_Date')),
+    Total_Status_Updates:      toInt('f-Total_Status_Updates'),
+    Possession_Issue:          toStr('f-Possession_Issue'),
+    Possession_Issue_Detail:   toStr('f-Possession_Issue_Detail'),
+    Possession_Issue_Khasra:   toStr('f-Possession_Issue_Khasra'),
+    Possession_Resolved:       toStr('f-Possession_Resolved'),
+    Possession_Resolution_Date:toTS(toStr('f-Possession_Resolution_Date')),
+    Remarks_Initial:           toStr('f-Remarks_Initial'),
+    Remarks_Latest:            toStr('f-Remarks_Latest'),
+    Coordinator_Name:          toStr('f-Coordinator_Name'),
+    Verified_Coordinator_Code: STATE.coordCode,
+    Coordinator_Tehsil:        STATE.coordTehsil,
+    District:                  STATE.coordDistrict,
+    Submission_Source:         'Web Edit Portal',
+  };
+
+  // Clean null values
+  Object.keys(attributes).forEach(k => { if (attributes[k] === null) delete attributes[k]; });
+
+  try {
+    const body = new URLSearchParams({
+      features: JSON.stringify([{ attributes }]),
+      f: 'json',
+      token: STATE.token
+    });
+
+    const res  = await fetch(`${FEATURE_SERVICE}/updateFeatures`, { method:'POST', body });
+    const data = await res.json();
+
+    if (data.updateResults?.[0]?.success) {
+      document.getElementById('success-msg').innerHTML =
+        `Record <strong>Process ID: ${STATE.processID}</strong> has been successfully updated in the GPC PLRA database.<br><br>
+         Tehsil: <strong>${STATE.coordTehsil}</strong> &nbsp;|&nbsp; Code: <strong>${STATE.coordCode}</strong><br><br>
+         The changes are live immediately — no daily export needed.`;
+      showPanel(5);
+    } else {
+      const errMsg = data.updateResults?.[0]?.error?.description || data.error?.message || 'Update failed.';
+      showAlert('alert-edit','error','❌', `Update failed: ${errMsg}`);
+    }
+  } catch(e) {
+    showAlert('alert-edit','error','❌','Network error during update. Please try again.');
+  } finally {
+    setLoading('btn-submit','submit-spinner',false,'💾 SUBMIT UPDATES');
+  }
+}
+
+// ── RESET ─────────────────────────────────────────────────────────────────────
+function editAnother() {
+  document.getElementById('process-id').value = '';
+  hideAlert('alert-search');
+  STATE.processID = null;
+  STATE.objectID  = null;
+  showPanel(3);
+}
+function fullReset() {
+  STATE = { token:null, coordCode:null, coordTehsil:null, coordDistrict:null, processID:null, objectID:null, currentPanel:1 };
+  document.getElementById('agol-user').value = '';
+  document.getElementById('agol-pass').value = '';
+  document.getElementById('conn-badge').textContent = '● OFFLINE';
+  document.getElementById('conn-badge').style.color = '';
+  showPanel(1);
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const p = STATE.currentPanel;
+  if (p===1) doLogin();
+  else if (p===2) doVerify();
+  else if (p===3) doSearch();
+});
+</script>
+</body>
+</html>
